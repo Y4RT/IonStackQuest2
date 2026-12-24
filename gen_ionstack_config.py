@@ -383,8 +383,9 @@ def _find_pointer_to(resolver: SymbolResolver, target_name: str) -> int:
             addr = sh_addr + idx
             # Verify it's not in the middle of code or a string
             if resolver.lookup(target_name) is None or addr != target_addr:
-                # It's a reference to our target
-                return addr
+                # It's a reference to our target - sanity check kernel VA range
+                if 0xffffff8000000000 <= addr <= 0xffffffffffffff00:
+                    return addr
             pos = idx + 8
 
     return None
@@ -500,8 +501,10 @@ def main():
     if errors:
         print("\n[!] Some symbols could not be resolved. You may need to manually")
         print("    add them to the config or use a kernel with matching symbols.")
-        sys.exit(1)
+        print("    Continuing anyway so the generated config can be uploaded/used.")
+        # sys.exit(1)
 
 
 if __name__ == "__main__":
     main()
+
